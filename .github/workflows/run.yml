@@ -1,0 +1,217 @@
+---
+name: Container Workflow
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**/readme.md'
+      - '**/documentation.md'
+  workflow_dispatch:
+
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build_push:
+    name: Build and push hexa:latest
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eoux pipefail
+          cd "$GITHUB_WORKSPACE"
+          git init
+          git fetch --depth=1 \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "$GITHUB_SHA"
+          git checkout FETCH_HEAD
+
+          set -eoux pipefail
+          df -h /
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/share/swift
+          sudo podman system prune --all --force || true
+          df -h /
+      
+      - name: Variables
+        run: |
+          echo "IMAGE=${{ github.event.repository.name }}" >> $GITHUB_ENV
+          echo "DATE=$(date +%Y%m%d)" >> $GITHUB_ENV
+
+      - name: Containerfile
+        run: |
+          cat <<'EOF' >> decamaker
+          FROM quay.io/fedora/fedora-bootc:latest
+
+          RUN <<-'EOT' sh
+
+          set -eoux pipefail
+          
+          dnf install -y \
+          --nogpgcheck \
+          --repofrompath \
+          'terra,https://repos.fyralabs.com/terra$releasever' terra-release
+
+          dnf5 install -y \
+          --exclude=alacritty \
+          --exclude=fuzzel \
+          --exclude=rygel \
+          --exclude=swaylock \
+          --exclude=waybar \
+          age \
+          b43-fwcutter \
+          b43-openfwwf \
+          borgbackup \
+          flatpak \
+          greetd \
+          iw \
+          iwlbluetooth-firmware \
+          iwlegacy-firmware \
+          iwlwifi-dvm-firmware \
+          iwlwifi-mld-firmware \
+          iwlwifi-mvm-firmware \
+          luciole-nightly \
+          NetworkManager-wifi \
+          niri \
+          nm-connection-editor \
+          noctalia \
+          noctalia-greeter \
+          openconnect \
+          openvpn \
+          parted \
+          PackageKit \
+          rsync \
+          sddm \
+          wireless-regdb \
+          wpa_supplicant \
+          xdg-desktop-portal-gtk \
+          zenity
+          
+          rpm -qa
+          
+          mkdir -p /usr/share/deca
+          bootc container lint
+          EOT
+          
+          COPY root /decaroot
+          RUN rsync \
+          --recursive \
+          --executability \
+          --links \
+          --mkpath \
+          --perms \
+          --times \
+          --verbose \
+          --xattrs \
+          /decaroot/ /
+          RUN ls /
+          RUN ls /usr/share/deca
+          RUN cat /etc/sudoers
+          
+          EOF
+
+
+      - name: Build with `buildah`
+        run: |
+          set -eoux pipefail
+          
+          buildah bud \
+          --pull=newer \
+          --tag "$IMAGE:latest" \
+          --tag "$IMAGE:$DATE" \
+          --file decamaker .
+
+      - name: Rechunk with `chunkah`
+        run: |
+          set -eoux pipefail
+
+          WORKDIR="$(mktemp -d ./${IMAGE}_chunkah_XXXXXX)"
+          WORKDIR="$(realpath "$WORKDIR")"
+          mkdir -p "$WORKDIR/out"
+          trap 'rm -rf "$WORKDIR"' EXIT
+
+          podman inspect $IMAGE:latest > "$WORKDIR/chunkah-config.json"
+
+          podman run --rm \
+            --mount=type=image,src=$IMAGE:latest,target=/chunkah \
+            -v "$WORKDIR/chunkah-config.json:/chunkah-config.json:ro,Z" \
+            -v "$WORKDIR/out:/run/out:Z" \
+            quay.io/coreos/chunkah:latest \
+            build \
+            --verbose \
+            --compressed \
+            --max-layers 512 \
+            --prune /sysroot/ \
+            --label ostree.commit- --label ostree.final-diffid- \
+            --config /chunkah-config.json \
+            --output oci:/run/out/chunked
+
+          CHUNKID="$(podman pull "oci:$WORKDIR/out/chunked")"
+
+          podman tag "$CHUNKID" \
+            "$IMAGE:latest" \
+            "$IMAGE:$DATE"
+
+      - name: Push to ghcr.io
+        id: push-image
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eoux pipefail
+
+          printenv TOKEN | podman login ghcr.io \
+            -u "${{ github.actor }}" --password-stdin
+
+          HASH=""
+          podman push --digestfile=/tmp/digestfile \
+          "$IMAGE:latest" "ghcr.io/calamityfox/$IMAGE:latest"
+          HASH=$(< /tmp/digestfile)
+
+          podman push --digestfile=/tmp/digestfile \
+          "$IMAGE:latest" "ghcr.io/calamityfox/$IMAGE:$DATE"
+          HASH=$(< /tmp/digestfile)
+
+          echo "HASH=$HASH" >> "$GITHUB_OUTPUT"
+
+      - name: Sign with `cosign`
+        id: sign-image
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          COSIGN: ${{ secrets.COSIGN }}
+          COSIGNVER: v3.1.4
+          HASH: ${{ steps.push-image.outputs.HASH }}
+        run: |
+          set -eoux pipefail
+          cd "$(mktemp -d)"
+          curl -fsSL --retry 3 -o cosign \
+            "https://github.com/sigstore/cosign/releases/download/${COSIGNVER}/cosign-linux-amd64"
+          sudo install -m 0755 cosign /usr/local/bin/cosign
+
+          mkdir -p "$HOME/.docker"
+          cp "${XDG_RUNTIME_DIR}/containers/auth.json" "$HOME/.docker/config.json"
+
+          cosign sign -y --new-bundle-format=false --use-signing-config=false \
+            --key env://COSIGN \
+            "ghcr.io/calamityfox/${IMAGE}@${HASH}"
+
+        # https://github.com/containers/container-libs/issues/388
+        # https://github.com/coreos/rpm-ostree/issues/5509

@@ -1,0 +1,29 @@
+[org/gnome/Ptyxis]
+profile-uuids=['b322918b6176512c1c48e8526af3b1d4']
+default-profile-uuid='b322918b6176512c1c48e8526af3b1d4'
+window-size=(90, 25)
+restore-session=false
+restore-window-size=false
+default-columns=90
+default-rows=25
+text-blink-mode='never'
+cursor-blink-mode='off'
+use-system-font=true
+
+[org/gnome/Ptyxis/Profiles/b322918b6176512c1c48e8526af3b1d4]
+palette='Adventure Time'
+label='Meryyn'
+limit-scrollback=false
+cjk-ambiguous-width='wide'
+bold-is-bright=false
+opacity=1.0
+backspace-binding='ascii-backspace'
+custom-links=[]
+exit-action='close'
+
+[org/gnome/Ptyxis/Shortcuts]
+select-all='<Control>a'
+copy-clipboard='<Control>c'
+paste-clipboard='<Control>v'
+search='<Control>f'
+reset-and-clear='<Control>r'
