@@ -64,11 +64,6 @@ jobs:
           RUN <<-'EOT' sh
 
           set -eoux pipefail
-          
-          dnf install -y \
-          --nogpgcheck \
-          --repofrompath \
-          'terra,https://repos.fyralabs.com/terra$releasever' terra-release
 
           dnf5 install -y \
           --exclude=alacritty \
@@ -83,7 +78,6 @@ jobs:
           dbus-broker \
           file-roller \
           flatpak \
-          greetd \
           gtk-layer-shell \
           gtk4-layer-shell \
           iw \
@@ -92,12 +86,11 @@ jobs:
           iwlwifi-dvm-firmware \
           iwlwifi-mld-firmware \
           iwlwifi-mvm-firmware \
-          luciole-nightly \
+          nautilus \
           NetworkManager-wifi \
           niri \
           nm-connection-editor \
           noctalia \
-          noctalia-greeter \
           openconnect \
           openvpn \
           parted \
