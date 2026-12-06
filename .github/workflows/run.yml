@@ -18,8 +18,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build_push:
-    name: Build and push hexa:latest
+  workflow:
+    name: Container Workflow
     runs-on: ubuntu-latest
 
     permissions:
