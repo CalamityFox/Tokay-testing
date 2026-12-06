@@ -80,8 +80,12 @@ jobs:
           b43-fwcutter \
           b43-openfwwf \
           borgbackup \
+          dbus-broker \
+          file-roller \
           flatpak \
           greetd \
+          gtk-layer-shell \
+          gtk4-layer-shell \
           iw \
           iwlbluetooth-firmware \
           iwlegacy-firmware \
@@ -102,15 +106,17 @@ jobs:
           sddm \
           wireless-regdb \
           wpa_supplicant \
+          xdg-desktop-portal \
           xdg-desktop-portal-gtk \
+          xdg-user-dirs \
           zenity
-          
+
           rpm -qa
-          
+
           mkdir -p /usr/share/deca
           bootc container lint
           EOT
-          
+
           COPY root /decaroot
           RUN rsync \
           --recursive \
