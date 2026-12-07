@@ -1,0 +1,17 @@
+[Unit]
+Description=Preinstall Flatpaks
+Documentation=man:flatpak-preinstall(1)
+ConditionPathExists=/usr/bin/flatpak
+ConditionDirectoryNotEmpty=|/usr/share/flatpak/preinstall.d
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/mkdir -p /var/lib/flatpak/sideload-repos
+ExecStartPre=/usr/bin/ln -sfn /usr/share/deca/flatpak/repo /var/lib/flatpak/sideload-repos/deca
+ExecStart=/usr/bin/flatpak preinstall -y
+RemainAfterExit=true
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

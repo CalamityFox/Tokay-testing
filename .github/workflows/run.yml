@@ -126,6 +126,55 @@ jobs:
           cat /etc/sudoers
           cat /etc/bashrc
           
+          mkdir -p /usr/share/deca/flatpak
+          mkdir -p /usr/share/flatpak/preinstall.d
+          export FLATPAK_SYSTEM_DIR=/tmp/flatpak
+          
+          FLATPAKS=(
+           app.devsuite.Ptyxis
+           app.drey.Warp
+           com.github.tchx84.Flatseal
+           com.toolstack.Folio
+           de.haeckerfelix.Fragments
+           io.github.kolunmi.Bazaar
+           io.gitlab.librewolf-community
+           org.gnome.Loupe
+           org.gnome.Papers
+           org.gnome.Shotwell
+           org.gnome.Showtime
+           org.gnome.TextEditor
+           org.gnome.World.PikaBackup
+           org.gnome.World.Secrets
+           org.gnome.gitlab.cheywood.Pulp
+           org.libreoffice.LibreOffice
+           org.mozilla.thunderbird
+           org.signal.Signal
+           page.kramo.Sly
+           )
+
+          {
+            for APP in "${FLATPAKS[@]}"; do
+              printf "[Flatpak Preinstall ${APP}]\nInstall=true\n\n"
+            done
+          } > /usr/share/flatpak/preinstall.d/deca.preinstall
+
+          flatpak remote-add \
+          --system flathub \
+          https://dl.flathub.org/repo/flathub.flatpakrepo
+
+          flatpak install \
+          --yes \
+          --system \
+          flathub \
+          "${FLATPAKS[@]}"
+          
+          flatpak create-usb \
+          --destination-repo=/usr/share/deca/flatpak/repo \
+          "${FLATPAKS[@]}"
+          
+          systemctl enable deca-flatpaks.service
+          rm -rf /tmp/flatpak
+          
           bootc container lint
 
           EOT
@@ -176,6 +225,7 @@ jobs:
 
 
       - name: Push to ghcr.io
+        id: push-image
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}

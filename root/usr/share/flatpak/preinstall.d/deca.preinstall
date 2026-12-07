@@ -1,0 +1,53 @@
+[Flatpak Preinstall app.devsuite.Ptyxis]
+Install=true
+
+[Flatpak Preinstall app.drey.Warp]
+Install=true
+
+[Flatpak Preinstall com.github.tchx84.Flatseal]
+Install=true
+
+[Flatpak Preinstall com.toolstack.Folio]
+Install=true
+
+[Flatpak Preinstall de.haeckerfelix.Fragments]
+Install=true
+
+[Flatpak Preinstall io.github.kolunmi.Bazaar]
+Install=true
+
+[Flatpak Preinstall io.gitlab.librewolf-community]
+Install=true
+
+[Flatpak Preinstall org.gnome.Loupe]
+Install=true
+
+[Flatpak Preinstall org.gnome.Papers]
+Install=true
+
+[Flatpak Preinstall org.gnome.Shotwell]
+Install=true
+
+[Flatpak Preinstall org.gnome.Showtime]
+Install=true
+
+[Flatpak Preinstall org.gnome.TextEditor]
+Install=true
+
+[Flatpak Preinstall org.gnome.World.Secrets]
+Install=true
+
+[Flatpak Preinstall org.gnome.gitlab.cheywood.Pulp]
+Install=true
+
+[Flatpak Preinstall org.libreoffice.LibreOffice]
+Install=true
+
+[Flatpak Preinstall org.mozilla.thunderbird]
+Install=true
+
+[Flatpak Preinstall org.signal.Signal]
+Install=true
+
+[Flatpak Preinstall page.kramo.Sly]
+Install=true
