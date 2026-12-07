@@ -76,9 +76,11 @@ jobs:
             b43-fwcutter \
             b43-openfwwf \
             borgbackup \
+            earlyoom \
             file-roller \
             flatpak \
             glibc-common \
+            gnome-disks \
             gtk-layer-shell \
             gtk4-layer-shell \
             iw \
