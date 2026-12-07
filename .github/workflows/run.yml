@@ -76,7 +76,6 @@ jobs:
           b43-openfwwf \
           borgbackup \
           cosign \
-          dbus-broker \
           file-roller \
           flatpak \
           gtk-layer-shell \
