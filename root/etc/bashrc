@@ -89,18 +89,6 @@ if [ -z "$BASHRCSOURCED" ]; then
 fi
 # vim:ts=4:sw=4
 
-clear
-echo
-echo -e "\e[1;96m            Welcome to deca!"
-echo -e "\e[1;96m          --------------------"
-echo -e "\e[1;96m        update | update system + apps, reboot"
-echo -e "\e[1;96m      rollback | boot previous ostree update"
-echo -e "\e[1;96m        backup | backup home folder with age"
-echo
-alias 'update'="set -eou pipefail && flatpak update --noninteractive && rpm-ostree update --reboot"
-alias 'rollback'="set -eou pipefail && rpm-ostree rollback --reboot"
-alias 'backup'="/usr/share/deca/scripts/age-backup.sh"
-
 # Deca
 # Disable PackageKit command-not-found error
 command_not_found_handle() {
@@ -108,7 +96,7 @@ command_not_found_handle() {
     echo "command not found"
 }
 DATE=$(date +%Y%m%d%H%M%S)
-# clear
+clear
 echo
 echo -e "\e[1;96m            Welcome to deca!"
 echo -e "\e[1;96m          ––––––––––––––––––––"
@@ -120,4 +108,3 @@ echo
 alias 'update'="set -eou pipefail && flatpak update --noninteractive && rpm-ostree update --quiet --reboot"
 alias 'rollback'="set -eou pipefail && rpm-ostree rollback --quiet --reboot"
 alias 'mirror'="echo && echo -e '\e[1;94m  RSYNC: /home/kite » /run/media/$(whoami)/kite² \e[0m' && echo && sleep 1s && rsync -aSHAXv --delete-after --exclude '*/.cache' --exclude '*/Trash' '$HOME/' '/run/media/$(whoami)/kite²'"
-alias 'gitcommit'='git commit -m "${DATE}"'
