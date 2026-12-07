@@ -50,6 +50,8 @@ jobs:
             /usr/share/swift
           sudo podman system prune --all --force || true
           df -h /
+          
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
 
       - name: Decamaker
@@ -128,6 +130,7 @@ jobs:
           mkdir -p /usr/share/deca/flatpak
           mkdir -p /usr/share/flatpak/preinstall.d
           export FLATPAK_SYSTEM_DIR=/tmp/flatpak
+          chmod u+s /usr/bin/bwrap
           
           FLATPAKS=(
            app.devsuite.Ptyxis
