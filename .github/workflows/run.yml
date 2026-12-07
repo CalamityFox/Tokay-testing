@@ -183,8 +183,9 @@ jobs:
         run: |
           set -eoux pipefail
           
-          buildah bud \
+          sudo buildah bud \
             --pull=newer \
+            --isolation chroot \
             --tag "$IMAGE:latest" \
             --tag "$IMAGE:$DATE" \
             --file decamaker .
@@ -199,9 +200,9 @@ jobs:
           mkdir -p "$WORKDIR/out"
           trap 'rm -rf "$WORKDIR"' EXIT
 
-          podman inspect $IMAGE:latest > "$WORKDIR/chunkah-config.json"
+          sudo podman inspect $IMAGE:latest > "$WORKDIR/chunkah-config.json"
 
-          podman run --rm \
+          sudo podman run --rm \
             --mount=type=image,src=$IMAGE:latest,target=/chunkah \
             -v "$WORKDIR/chunkah-config.json:/chunkah-config.json:ro,Z" \
             -v "$WORKDIR/out:/run/out:Z" \
@@ -215,9 +216,9 @@ jobs:
             --config /chunkah-config.json \
             --output oci:/run/out/chunked
 
-          CHUNKID="$(podman pull "oci:$WORKDIR/out/chunked")"
+          CHUNKID="$(sudo podman pull "oci:$WORKDIR/out/chunked")"
 
-          podman tag "$CHUNKID" \
+          sudo podman tag "$CHUNKID" \
             "$IMAGE:latest" \
             "$IMAGE:$DATE"
 
@@ -230,15 +231,15 @@ jobs:
         run: |
           set -eoux pipefail
 
-          printenv TOKEN | podman login ghcr.io \
+          printenv TOKEN | sudo podman login ghcr.io \
             -u "${{ github.actor }}" --password-stdin
 
           HASH=""
-          podman push --digestfile=/tmp/digestfile \
+          sudo podman push --digestfile=/tmp/digestfile \
           "$IMAGE:latest" "ghcr.io/calamityfox/$IMAGE:latest"
           HASH=$(< /tmp/digestfile)
 
-          podman push --digestfile=/tmp/digestfile \
+          sudo podman push --digestfile=/tmp/digestfile \
           "$IMAGE:latest" "ghcr.io/calamityfox/$IMAGE:$DATE"
           HASH=$(< /tmp/digestfile)
 
