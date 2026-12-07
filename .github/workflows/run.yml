@@ -158,7 +158,7 @@ jobs:
           } > /usr/share/flatpak/preinstall.d/deca.preinstall
 
           flatpak install \
-          --yes \
+          --noninteractive \
           --system \
           flathub \
           "${FLATPAKS[@]}"
