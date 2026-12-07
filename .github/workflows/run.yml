@@ -75,6 +75,7 @@ jobs:
           b43-fwcutter \
           b43-openfwwf \
           borgbackup \
+          cosign \
           dbus-broker \
           file-roller \
           flatpak \
@@ -92,7 +93,6 @@ jobs:
           nm-connection-editor \
           noctalia \
           openconnect \
-          openvpn \
           parted \
           PackageKit \
           rsync \
