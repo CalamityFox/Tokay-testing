@@ -158,10 +158,6 @@ jobs:
             done
           } > /usr/share/flatpak/preinstall.d/deca.preinstall
 
-          flatpak remote-add \
-          --system flathub \
-          https://dl.flathub.org/repo/flathub.flatpakrepo
-
           flatpak install \
           --yes \
           --system \
