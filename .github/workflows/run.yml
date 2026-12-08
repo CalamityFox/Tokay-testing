@@ -135,6 +135,8 @@ jobs:
           mkdir -p /usr/share/deca/flatpak
           mkdir -p /usr/share/flatpak/preinstall.d
           export FLATPAK_SYSTEM_DIR=/tmp/flatpak
+          flatpak remote-modify \
+            --collection-id=org.flathub.Stable flathub
           chmod u+s /usr/bin/bwrap
           
           FLATPAKS=(
