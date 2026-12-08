@@ -25,7 +25,20 @@ echo -e "\e[1;96mMirroring home/$(whoami) to $MIRROR/$(whoami)\e[0m"
 sleep 2s
 
 rsync -aSHAXv \
+  --acls \
   --delete-after \
+  --devices \
+  --dirs \
+  --executability \
+  --hard-links \
+  --links \
+  --owner \
+  --perms \
+  --recursive \
+  --sparse \
+  --specials \
+  --times \
+  --xattrs \
   --exclude ".cache" \
   --exclude "*/Trash" \
   "$HOME/" "$MIRROR/$(whoami)"

@@ -53,10 +53,10 @@ jobs:
             /usr/local/.ghcup \
             /opt/hostedtoolcache/CodeQL \
             /usr/share/swift
-          sudo podman system prune --all --force || true
+          podman system prune --all --force || true
           df -h /
           
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          # sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
 
       - name: Decamaker
@@ -137,7 +137,7 @@ jobs:
           export FLATPAK_SYSTEM_DIR=/tmp/flatpak
           flatpak remote-modify \
             --collection-id=org.flathub.Stable flathub
-          chmod u+s /usr/bin/bwrap
+          # chmod u+s /usr/bin/bwrap
           
           FLATPAKS=(
            app.devsuite.Ptyxis
@@ -207,9 +207,9 @@ jobs:
           mkdir -p "$WORKDIR/out"
           trap 'rm -rf "$WORKDIR"' EXIT
 
-          sudo podman inspect $IMAGE:latest > "$WORKDIR/chunkah-config.json"
+          podman inspect $IMAGE:latest > "$WORKDIR/chunkah-config.json"
 
-          sudo podman run --rm \
+          podman run --rm \
             --mount=type=image,src=$IMAGE:latest,target=/chunkah \
             -v "$WORKDIR/chunkah-config.json:/chunkah-config.json:ro,Z" \
             -v "$WORKDIR/out:/run/out:Z" \
@@ -223,9 +223,9 @@ jobs:
             --config /chunkah-config.json \
             --output oci:/run/out/chunked
 
-          CHUNKID="$(sudo podman pull "oci:$WORKDIR/out/chunked")"
+          CHUNKID="$(podman pull "oci:$WORKDIR/out/chunked")"
 
-          sudo podman tag "$CHUNKID" \
+          podman tag "$CHUNKID" \
             "$IMAGE:latest" \
             "$IMAGE:$DATE"
 
@@ -238,15 +238,15 @@ jobs:
         run: |
           set -eoux pipefail
 
-          printenv TOKEN | sudo podman login ghcr.io \
+          printenv TOKEN | podman login ghcr.io \
             -u "${{ github.actor }}" --password-stdin
 
           HASH=""
-          sudo podman push --digestfile=/tmp/digestfile \
+          podman push --digestfile=/tmp/digestfile \
           "$IMAGE:latest" "ghcr.io/calamityfox/$IMAGE:latest"
           HASH=$(< /tmp/digestfile)
 
-          sudo podman push --digestfile=/tmp/digestfile \
+          podman push --digestfile=/tmp/digestfile \
           "$IMAGE:latest" "ghcr.io/calamityfox/$IMAGE:$DATE"
           HASH=$(< /tmp/digestfile)
 
