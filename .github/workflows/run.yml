@@ -190,7 +190,7 @@ jobs:
         run: |
           set -eoux pipefail
           
-          sudo buildah bud \
+          buildah bud \
             --pull=newer \
             --isolation chroot \
             --tag "$IMAGE:latest" \
