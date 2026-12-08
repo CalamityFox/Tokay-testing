@@ -59,15 +59,15 @@ jobs:
           # sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
 
-      - name: MalMaker
+      - name: tokaymake
         run: |
           echo "IMAGE=${{ github.event.repository.name }}" >> $GITHUB_ENV
           echo "DATE=$(date +%Y%m%d)" >> $GITHUB_ENV
           
-          cat <<'EOF' >> malmaker
+          cat <<'EOF' >> tokaymake
           
           FROM quay.io/fedora/fedora-bootc:latest
-          COPY root /malroot
+          COPY root /tokayroot
           
           RUN <<-'EOT' sh
 
@@ -115,7 +115,7 @@ jobs:
 
           rpm -qa
 
-          mkdir -p /usr/share/malice
+          mkdir -p /usr/share/tokay
           
           rsync \
             --recursive \
@@ -125,14 +125,14 @@ jobs:
             --perms \
             --times \
             --xattrs \
-            /malroot/ /
+            /tokayroot/ /
           
           ls /
-          ls /usr/share/malice
+          ls /usr/share/tokay
           cat /etc/sudoers
           cat /etc/bashrc
           
-          mkdir -p /usr/share/malice/flatpak
+          mkdir -p /usr/share/tokay/flatpak
           mkdir -p /usr/share/flatpak/preinstall.d
           export FLATPAK_SYSTEM_DIR=/tmp/flatpak
           flatpak remote-modify \
@@ -165,7 +165,7 @@ jobs:
             for APP in "${FLATPAKS[@]}"; do
               printf "[Flatpak Preinstall ${APP}]\nInstall=true\n\n"
             done
-          } > /usr/share/flatpak/preinstall.d/malice.preinstall
+          } > /usr/share/flatpak/preinstall.d/tokay.preinstall
 
           flatpak install \
           --noninteractive \
@@ -174,10 +174,10 @@ jobs:
           "${FLATPAKS[@]}"
           
           flatpak create-usb \
-          /usr/share/malice/flatpak/ \
+          /usr/share/tokay/flatpak/ \
           "${FLATPAKS[@]}"
           
-          systemctl enable malice-flatpaks.service
+          systemctl enable tokay-flatpaks.service
           rm -rf /tmp/flatpak
           
           bootc container lint
@@ -195,7 +195,7 @@ jobs:
             --isolation chroot \
             --tag "$IMAGE:latest" \
             --tag "$IMAGE:$DATE" \
-            --file malmaker .
+            --file tokaymake .
 
 
       - name: Rechunk with `chunkah`

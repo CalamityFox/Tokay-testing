@@ -1,8 +1,8 @@
 clear
 set -eou pipefail
-mkdir -p $HOME/.malice
+mkdir -p $HOME/.tokay
 DATE=$(date +%Y%m%d)
-LOOKUP="$HOME/.malice/mirror-directory"
+LOOKUP="$HOME/.tokay/mirror-directory"
 
 if [[ ! -f $LOOKUP ]]; then
   echo
@@ -14,9 +14,9 @@ if [[ ! -f $LOOKUP ]]; then
     read -rp "  " TARGET
   done
   
-  echo "$TARGET" > $HOME/.deca/mirror-directory
+  echo "$TARGET" > $HOME/.tokay/mirror-directory
   echo -e "\e[1;96m  Mirror directory set to \e[1;92m$TARGET/$(whoami)\e[0m"
-  echo -e "\e[1;96m  To change this, edit \e[1;92mhome/$(whoami)/.deca/mirror-directory\e[0m"
+  echo -e "\e[1;96m  To change this, edit \e[1;92mhome/$(whoami)/.tokay/mirror-directory\e[0m"
   echo
 fi
 
@@ -43,7 +43,7 @@ rsync -aSHAXv \
   --exclude "*/Trash" \
   "$HOME/" "$MIRROR/$(whoami)"
   
-echo "Latest mirror at $(date +%Y-%m-%d--%H:%M:%S)" > $MIRROR/$(whoami)/latest-mirror.deca
+echo "Latest mirror at $(date +%Y-%m-%d--%H:%M:%S)" > $MIRROR/$(whoami)/latest-mirror.tokay
 
 echo -e "\e[1;96m  Data backed up successfully!\e[0m"
 echo

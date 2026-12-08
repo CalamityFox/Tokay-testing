@@ -1,12 +1,12 @@
 clear
 set -eou pipefail
-mkdir -p $HOME/.malice
+mkdir -p $HOME/.tokay
 DATE=$(date +%Y%m%d)
-KEY="$HOME/.malice/age-recovery-key"
+KEY="$HOME/.tokay/age-recovery-key"
 
 if [[ ! -f $KEY ]]; then
     echo
-    echo -e "\e[1;96m  malice can back up your data with \e[1;92mage,"
+    echo -e "\e[1;96m  tokay can back up your data with \e[1;92mage,"
     echo -e "\e[1;96m  which uses a keyfile to encrypt and decrypt your data"
     echo
     echo -e "\e[1;96m  Alternatively, you can use \e[1;92mPika Backups\e[1;96m,"
@@ -22,7 +22,7 @@ if [[ ! -f $KEY ]]; then
     echo
     while true; do
     read -rp "  " reply
-    [[ $reply == "I understand" ]] && age-keygen -pq -o $HOME/.malice/age-recovery-key && echo -e "\e[1;96m  Key created at \e[1;33m$HOME/.malice/age-recovery-key\e[1;96m," && break
+    [[ $reply == "I understand" ]] && age-keygen -pq -o $HOME/.tokay/age-recovery-key && echo -e "\e[1;96m  Key created at \e[1;33m$HOME/.tokay/age-recovery-key\e[1;96m," && break
     echo -e "\e[1;31m  ERROR: Type 'I understand' to continue:"
 done
 fi
@@ -42,5 +42,5 @@ echo
 echo -e "\e[1;96m  To decrypt, run:"
 echo -e "\e[1;92m  age -d /path/to/backup.age > /path/to/backup"
 echo
-echo -e "\e[1;92m  ~/.malice/age-recovery-key \e[1;96mis required for decryption"
+echo -e "\e[1;92m  ~/.tokay/age-recovery-key \e[1;96mis required for decryption"
 echo
