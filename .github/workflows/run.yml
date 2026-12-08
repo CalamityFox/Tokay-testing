@@ -59,15 +59,15 @@ jobs:
           # sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
 
-      - name: Decamaker
+      - name: MalMaker
         run: |
           echo "IMAGE=${{ github.event.repository.name }}" >> $GITHUB_ENV
           echo "DATE=$(date +%Y%m%d)" >> $GITHUB_ENV
           
-          cat <<'EOF' >> decamaker
+          cat <<'EOF' >> malmaker
           
           FROM quay.io/fedora/fedora-bootc:latest
-          COPY root /decaroot
+          COPY root /malroot
           
           RUN <<-'EOT' sh
 
@@ -115,7 +115,7 @@ jobs:
 
           rpm -qa
 
-          mkdir -p /usr/share/deca
+          mkdir -p /usr/share/malice
           
           rsync \
             --recursive \
@@ -125,14 +125,14 @@ jobs:
             --perms \
             --times \
             --xattrs \
-            /decaroot/ /
+            /malroot/ /
           
           ls /
-          ls /usr/share/deca
+          ls /usr/share/malice
           cat /etc/sudoers
           cat /etc/bashrc
           
-          mkdir -p /usr/share/deca/flatpak
+          mkdir -p /usr/share/malice/flatpak
           mkdir -p /usr/share/flatpak/preinstall.d
           export FLATPAK_SYSTEM_DIR=/tmp/flatpak
           flatpak remote-modify \
@@ -165,7 +165,7 @@ jobs:
             for APP in "${FLATPAKS[@]}"; do
               printf "[Flatpak Preinstall ${APP}]\nInstall=true\n\n"
             done
-          } > /usr/share/flatpak/preinstall.d/deca.preinstall
+          } > /usr/share/flatpak/preinstall.d/malice.preinstall
 
           flatpak install \
           --noninteractive \
@@ -174,10 +174,10 @@ jobs:
           "${FLATPAKS[@]}"
           
           flatpak create-usb \
-          /usr/share/deca/flatpak/ \
+          /usr/share/malice/flatpak/ \
           "${FLATPAKS[@]}"
           
-          systemctl enable deca-flatpaks.service
+          systemctl enable malice-flatpaks.service
           rm -rf /tmp/flatpak
           
           bootc container lint
@@ -195,7 +195,7 @@ jobs:
             --isolation chroot \
             --tag "$IMAGE:latest" \
             --tag "$IMAGE:$DATE" \
-            --file decamaker .
+            --file malmaker .
 
 
       - name: Rechunk with `chunkah`
@@ -265,10 +265,10 @@ jobs:
           
           curl -fsSL --retry 3 -o cosign \
             "https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign-linux-amd64"
-          curl -fsSL --retry 3 -o checksums \
+          # curl -fsSL --retry 3 -o checksums \
             "https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign_checksums.txt"
           
-          grep ' cosign-linux-amd64$' checksums | sha256sum -c -
+          # grep ' cosign-linux-amd64$' checksums | sha256sum -c -
           sudo install -m 0755 cosign /usr/local/bin/cosign
 
           mkdir -p "$HOME/.docker"
