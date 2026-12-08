@@ -1,8 +1,8 @@
 clear
 set -eou pipefail
-mkdir -p $HOME/.deca
+mkdir -p $HOME/.malice
 DATE=$(date +%Y%m%d)
-LOOKUP="$HOME/.deca/mirror-directory"
+LOOKUP="$HOME/.malice/mirror-directory"
 
 if [[ ! -f $LOOKUP ]]; then
   echo
