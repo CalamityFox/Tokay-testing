@@ -98,18 +98,17 @@ command_not_found_handle() {
 
 clear
 echo
-echo -e "\e[1;96m              Welcome to deca!"
+echo -e "\e[1;96m              Welcome to Tokay!"
 echo -e "\e[1;96m            ––––––––––––––––––––"
 echo -e "\e[1;92m          update\e[1;96m system and applications"
 echo -e "\e[1;92m        rollback\e[1;96m to previous deployment"
 echo -e "\e[1;92m          mirror\e[1;96m 'home/$(whoami)' with rsync"
-echo -e "\e[1;92m          backup\e[1;96m data with age \e[0m"
+echo -e "\e[1;92m          export\e[1;96m data with age \e[0m"
 echo
 
 DATE=$(date +%Y%m%d%H%M%S)
 
-alias 'update'="set -eou pipefail && echo -e '\e[1;96mUpdating apps...' && sleep 2s && flatpak update --noninteractive && echo -e '\e[1;96mUpdating system...' && sleep 2s && rpm-ostree update --quiet --reboot"
-
-alias 'rollback'="set -eou pipefail && echo -e '\e[1;96mRolling back...' && sleep 2s && rpm-ostree rollback --quiet --reboot"
-
-alias 'mirror'="echo && echo -e '\e[1;96mMirroring home/$(whoami) to /run/media/$(whoami)/kite² \e[0m' && echo && sleep 1s && rsync -aSHAXv --delete-after --exclude '*/.cache' --exclude '*/Trash' '$HOME/' '/run/media/$(whoami)/kite²'"
+alias 'update'=/usr/share/tokay/update.sh
+alias 'rollback'=/usr/share/tokay/rollback.sh
+alias 'mirror'=/usr/share/tokay/mirror.sh
+alias 'export'=/usr/share/tokay/export.sh

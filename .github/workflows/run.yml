@@ -61,7 +61,9 @@ jobs:
 
       - name: tokaymake
         run: |
-          echo "IMAGE=${{ github.event.repository.name }}" >> $GITHUB_ENV
+          echo "OWNER=${{ github.repository_owner }}" >> ${GITHUB_ENV}
+          echo "REPOIMAGE=${{ github.event.repository.name }}" >> $GITHUB_ENV
+          echo "IMAGE=${REPOIMAGE,,}" >> ${GITHUB_ENV}
           echo "DATE=$(date +%Y%m%d)" >> $GITHUB_ENV
           
           cat <<'EOF' >> tokaymake
@@ -72,50 +74,72 @@ jobs:
           RUN <<-'EOT' sh
 
           set -eoux pipefail
-
-          dnf5 install --assumeyes \
-            --exclude=alacritty \
-            --exclude=fuzzel \
-            --exclude=rygel \
-            --exclude=swaylock \
-            --exclude=waybar \
-            age \
-            b43-fwcutter \
-            b43-openfwwf \
-            borgbackup \
-            earlyoom \
-            file-roller \
-            flatpak \
-            glibc-common \
-            gnome-disks \
-            gtk-layer-shell \
-            gtk4-layer-shell \
-            iw \
-            iwlbluetooth-firmware \
-            iwlegacy-firmware \
-            iwlwifi-dvm-firmware \
-            iwlwifi-mld-firmware \
-            iwlwifi-mvm-firmware \
-            nautilus \
-            NetworkManager-wifi \
-            niri \
-            nm-connection-editor \
-            noctalia \
-            openconnect \
-            parted \
-            PackageKit \
-            rsync \
-            sddm \
-            wireless-regdb \
-            wpa_supplicant \
-            xdg-desktop-portal \
-            xdg-desktop-portal-gtk \
-            xdg-user-dirs \
+          
+          DIRECTORIES=(
+            /usr/share/tokay
+            /usr/share/tokay/flatpak
+            /usr/share/flatpak/preinstall.d
+            )
+          
+          PACKAGES=(
+            age
+            b43-fwcutter
+            b43-openfwwf
+            borgbackup
+            earlyoom
+            file-roller
+            flatpak
+            glibc-common
+            gnome-disks
+            gtk-layer-shell
+            gtk4-layer-shell
+            iw
+            iwlbluetooth-firmware
+            iwlegacy-firmware
+            iwlwifi-dvm-firmware
+            iwlwifi-mld-firmware
+            iwlwifi-mvm-firmware
+            nautilus
+            NetworkManager-wifi
+            niri
+            nm-connection-editor
+            noctalia
+            openconnect
+            parted
+            PackageKit
+            rsync
+            sddm
+            wireless-regdb
+            wpa_supplicant
+            xdg-desktop-portal
+            xdg-desktop-portal-gtk
+            xdg-user-dirs
             zenity
-
-          rpm -qa
-
-          mkdir -p /usr/share/tokay
+            )
+           
+          FLATPAKS=(
+            app.devsuite.Ptyxis
+            app.drey.Warp
+            com.github.tchx84.Flatseal
+            com.toolstack.Folio
+            de.haeckerfelix.Fragments
+            io.github.kolunmi.Bazaar
+            io.gitlab.librewolf-community
+            org.gnome.Loupe
+            org.gnome.Papers
+            org.gnome.Shotwell
+            org.gnome.Showtime
+            org.gnome.TextEditor
+            org.gnome.World.PikaBackup
+            org.gnome.World.Secrets
+            org.gnome.gitlab.cheywood.Pulp
+            org.libreoffice.LibreOffice
+            org.mozilla.thunderbird
+            org.signal.Signal
+            page.kramo.Sly
+            )
+          
+          mkdir --parents "${DIRECTORIES[@]}"
           
           rsync \
             --recursive \
@@ -126,57 +150,36 @@ jobs:
             --times \
             --xattrs \
             /tokayroot/ /
-          
-          ls /
-          ls /usr/share/tokay
-          cat /etc/sudoers
-          cat /etc/bashrc
-          
-          mkdir -p /usr/share/tokay/flatpak
-          mkdir -p /usr/share/flatpak/preinstall.d
-          export FLATPAK_SYSTEM_DIR=/tmp/flatpak
-          flatpak remote-modify \
-            --collection-id=org.flathub.Stable flathub
-          # chmod u+s /usr/bin/bwrap
-          
-          FLATPAKS=(
-           app.devsuite.Ptyxis
-           app.drey.Warp
-           com.github.tchx84.Flatseal
-           com.toolstack.Folio
-           de.haeckerfelix.Fragments
-           io.github.kolunmi.Bazaar
-           io.gitlab.librewolf-community
-           org.gnome.Loupe
-           org.gnome.Papers
-           org.gnome.Shotwell
-           org.gnome.Showtime
-           org.gnome.TextEditor
-           org.gnome.World.PikaBackup
-           org.gnome.World.Secrets
-           org.gnome.gitlab.cheywood.Pulp
-           org.libreoffice.LibreOffice
-           org.mozilla.thunderbird
-           org.signal.Signal
-           page.kramo.Sly
-           )
-
+           
+          dnf5 install --assumeyes \
+            --exclude=alacritty \
+            --exclude=fuzzel \
+            --exclude=rygel \
+            --exclude=swaylock \
+            --exclude=waybar \
+            "${PACKAGES[@]}"
+            
           {
             for APP in "${FLATPAKS[@]}"; do
               printf "[Flatpak Preinstall ${APP}]\nInstall=true\n\n"
             done
           } > /usr/share/flatpak/preinstall.d/tokay.preinstall
-
+          
+          export FLATPAK_SYSTEM_DIR=/tmp/flatpak
+          flatpak remote-modify \
+            --collection-id=org.flathub.Stable flathub
+          # chmod u+s /usr/bin/bwrap
+          
           flatpak install \
-          --noninteractive \
-          --system \
-          flathub \
-          "${FLATPAKS[@]}"
-          
+            --noninteractive \
+            --system \
+            flathub \
+            "${FLATPAKS[@]}"
+            
           flatpak create-usb \
-          /usr/share/tokay/flatpak/ \
-          "${FLATPAKS[@]}"
-          
+            /usr/share/tokay/flatpak/ \
+            "${FLATPAKS[@]}"
+            
           systemctl enable tokay-flatpaks.service
           rm -rf /tmp/flatpak
           
