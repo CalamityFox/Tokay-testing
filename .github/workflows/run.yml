@@ -33,9 +33,9 @@ jobs:
           IMAGE: ${{ github.event.repository.name }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COSIGN: ${{ secrets.COSIGN }}
-          DATE: ${(date +%Y%m%d)}
         run: |
           set -eoux pipefail
+          DATE=$(date +%Y%m%d)
           
           cd "$GITHUB_WORKSPACE"
           git config --global init.defaultBranch main
@@ -70,6 +70,7 @@ jobs:
           
           RUN <<-'EOT' sh
           set -eoux pipefail
+          DATE=$(date +%Y%m%d)
           
           DIRECTORIES=(
             /usr/share/tokay
