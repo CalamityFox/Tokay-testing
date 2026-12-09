@@ -9,7 +9,6 @@ on:
       - main
     paths-ignore:
       - '**/readme.md'
-      - '**/documentation.md'
   workflow_dispatch:
 
 
@@ -69,7 +68,7 @@ jobs:
           cat <<'EOF' >> tokaymake
           
           FROM quay.io/fedora/fedora-bootc:latest
-          COPY root /tokayroot
+          COPY root /
           
           RUN <<-'EOT' sh
 
@@ -141,15 +140,15 @@ jobs:
           
           mkdir --parents "${DIRECTORIES[@]}"
           
-          rsync \
-            --recursive \
-            --executability \
-            --links \
-            --mkpath \
-            --perms \
-            --times \
-            --xattrs \
-            /tokayroot/ /
+          #rsync \
+          #  --recursive \
+          #  --executability \
+          #  --links \
+          #  --mkpath \
+          #  --perms \
+          #  --times \
+          #  --xattrs \
+          #  /tokayroot/ /
            
           dnf5 install --assumeyes \
             --exclude=alacritty \
@@ -181,6 +180,7 @@ jobs:
             "${FLATPAKS[@]}"
             
           systemctl enable tokay-flatpaks.service
+          systemctl enable earlyoom
           rm -rf /tmp/flatpak
           
           bootc container lint
@@ -195,7 +195,6 @@ jobs:
           
           buildah bud \
             --pull=newer \
-            --isolation chroot \
             --tag "$IMAGE:latest" \
             --tag "$IMAGE:$DATE" \
             --file tokaymake .
