@@ -33,7 +33,7 @@ jobs:
           IMAGE: ${{ github.event.repository.name }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COSIGN: ${{ secrets.COSIGN }}
-          DATE: $(date +%Y%m%d)
+          DATE: ${(date +%Y%m%d)}
         run: |
           set -eoux pipefail
           
