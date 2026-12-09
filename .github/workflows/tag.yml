@@ -1,0 +1,36 @@
+name: Tag Workflow
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  promote:
+    name: Tag Workflow
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: tag.yml
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eoux pipefail
+          DATE=$(date +%Y%m%d)
+
+          printenv TOKEN | skopeo login ghcr.io \
+            -u "${{ github.actor }}" --password-stdin
+
+          DIGEST=$(skopeo inspect "docker://ghcr.io/calamityfox/tokay:unstable" | jq -r .Digest)
+
+          skopeo copy \
+            "docker://ghcr.io/calamityfox/tokay@$DIGEST" \
+            "docker://ghcr.io/calamityfox/tokay:latest"
+
+          skopeo copy \
+            "docker://ghcr.io/calamityfox/tokay@$DIGEST" \
+            "docker://ghcr.io/calamityfox/tokay:$DATE"
+            
+          echo "Yay!"

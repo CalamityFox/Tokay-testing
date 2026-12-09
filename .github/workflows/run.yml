@@ -35,7 +35,6 @@ jobs:
           COSIGN: ${{ secrets.COSIGN }}
         run: |
           set -eoux pipefail
-          DATE=$(date +%Y%m%d)
           
           cd "$GITHUB_WORKSPACE"
           git config --global init.defaultBranch main
@@ -70,7 +69,6 @@ jobs:
           
           RUN <<-'EOT' sh
           set -eoux pipefail
-          DATE=$(date +%Y%m%d)
           
           DIRECTORIES=(
             /usr/share/tokay
@@ -188,8 +186,7 @@ jobs:
           
           buildah bud \
             --pull=newer \
-            --tag "$IMAGE:latest" \
-            --tag "$IMAGE:$DATE" \
+            --tag "$IMAGE:unstable" \
             --file tokaymake .
 
           WORKDIR="$(mktemp -d ./${IMAGE}_chunkah_XXXXXX)"
@@ -197,10 +194,10 @@ jobs:
           mkdir -p "$WORKDIR/out"
           trap 'rm -rf "$WORKDIR"' EXIT
 
-          podman inspect $IMAGE:latest > "$WORKDIR/chunkah-config.json"
+          podman inspect $IMAGE:unstable > "$WORKDIR/chunkah-config.json"
 
           podman run --rm \
-            --mount=type=image,src=$IMAGE:latest,target=/chunkah \
+            --mount=type=image,src=$IMAGE:unstable,target=/chunkah \
             -v "$WORKDIR/chunkah-config.json:/chunkah-config.json:ro,Z" \
             -v "$WORKDIR/out:/run/out:Z" \
             quay.io/coreos/chunkah:latest \
@@ -216,19 +213,14 @@ jobs:
           CHUNKID="$(podman pull "oci:$WORKDIR/out/chunked")"
 
           podman tag "$CHUNKID" \
-            "$IMAGE:latest" \
-            "$IMAGE:$DATE"
+            "$IMAGE:unstable"
 
           printenv TOKEN | podman login ghcr.io \
             -u "${{ github.actor }}" --password-stdin
 
           HASH=""
           podman push --digestfile=/tmp/digestfile \
-          "$IMAGE:latest" "ghcr.io/calamityfox/$IMAGE:latest"
-          HASH=$(< /tmp/digestfile)
-
-          podman push --digestfile=/tmp/digestfile \
-          "$IMAGE:latest" "ghcr.io/calamityfox/$IMAGE:$DATE"
+          "$IMAGE:unstable" "ghcr.io/calamityfox/$IMAGE:unstable"
           HASH=$(< /tmp/digestfile)
 
           echo "HASH=$HASH" >> "$GITHUB_OUTPUT"
@@ -253,7 +245,7 @@ jobs:
             --new-bundle-format=false \
             --use-signing-config=false \
             --key env://COSIGN \
-            "ghcr.io/calamityfox/${IMAGE}@${HASH}"
+            "ghcr.io/calamityfox/tokay@${HASH}"
 
         # https://github.com/containers/container-libs/issues/388
         # https://github.com/coreos/rpm-ostree/issues/5509
