@@ -7,7 +7,7 @@ ConditionDirectoryNotEmpty=|/usr/share/flatpak/preinstall.d
 [Service]
 Type=oneshot
 ExecStartPre=/usr/bin/mkdir -p /var/lib/flatpak/sideload-repos
-ExecStartPre=/usr/bin/ln -sfn /usr/share/deca/flatpak/repo /var/lib/flatpak/sideload-repos/deca
+ExecStartPre=/usr/bin/ln -sfn /usr/share/tokay/flatpak/repo /var/lib/flatpak/sideload-repos/tokay
 ExecStart=/usr/bin/flatpak preinstall -y
 RemainAfterExit=true
 Restart=on-failure

@@ -217,7 +217,7 @@ jobs:
             build \
             --verbose \
             --compressed \
-            --max-layers 512 \
+            --max-layers 4096 \
             --prune /sysroot/ \
             --label ostree.commit- --label ostree.final-diffid- \
             --config /chunkah-config.json \
