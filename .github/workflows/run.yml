@@ -61,9 +61,9 @@ jobs:
       - name: tokaymake
         run: |
           echo "OWNER=${{ github.repository_owner }}" >> ${GITHUB_ENV}
-          echo "REPOIMAGE=${{ github.event.repository.name }}" >> $GITHUB_ENV
+          echo "REPOIMAGE=${{ github.event.repository.name }}" >> ${GITHUB_ENV}
           echo "IMAGE=${REPOIMAGE,,}" >> ${GITHUB_ENV}
-          echo "DATE=$(date +%Y%m%d)" >> $GITHUB_ENV
+          echo "DATE=$(date +%Y%m%d)" >> ${GITHUB_ENV}
           
           cat <<'EOF' >> tokaymake
           
