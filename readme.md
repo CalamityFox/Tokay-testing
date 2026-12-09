@@ -1,1 +1,1 @@
-Unstable development branch of [***tokay***](https://github.com/CalamityFox/tokay).
+Unstable development branch of [**Tokay**](https://github.com/CalamityFox/Tokay).
