@@ -29,14 +29,17 @@ jobs:
       - name: run.yml
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COSIGN: ${{ secrets.COSIGN }}
+          OWNER: ${{ github.repository_owner }}
           REPOIMAGE: ${{ github.event.repository.name }}
           IMAGE: ${REPOIMAGE,,}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COSIGN: ${{ secrets.COSIGN }}
+          DATE: $(date +%Y%m%d)
         run: |
           set -eoux pipefail
           
           cd "$GITHUB_WORKSPACE"
+          git config --global init.defaultBranch main
           git init
           git -c \
             http.https://github.com/.extraheader="AUTHORIZATION: \
@@ -68,11 +71,6 @@ jobs:
           
           RUN <<-'EOT' sh
           set -eoux pipefail
-          
-          OWNER=${{ github.repository_owner }}
-          REPOIMAGE=${{ github.event.repository.name }}
-          IMAGE=${REPOIMAGE,,}
-          DATE=$(date +%Y%m%d)
           
           DIRECTORIES=(
             /usr/share/tokay
