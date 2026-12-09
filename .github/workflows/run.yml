@@ -26,9 +26,13 @@ jobs:
       packages: write
 
     steps:
-      - name: Checkout
+      - name: run.yml
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COSIGN: ${{ secrets.COSIGN }}
+          REPOIMAGE: ${{ github.event.repository.name }}
+          IMAGE: ${REPOIMAGE,,}
         run: |
           set -eoux pipefail
           
@@ -56,10 +60,7 @@ jobs:
           df -h /
           
           # sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-
-
-      - name: tokaymake
-        run: |
+          
           cat <<'EOF' >> tokaymake
           
           FROM quay.io/fedora/fedora-bootc:latest
@@ -186,22 +187,12 @@ jobs:
 
           EOT
           EOF
-
-
-      - name: Build with `buildah`
-        run: |
-          set -eoux pipefail
           
           buildah bud \
             --pull=newer \
             --tag "$IMAGE:latest" \
             --tag "$IMAGE:$DATE" \
             --file tokaymake .
-
-
-      - name: Rechunk with `chunkah`
-        run: |
-          set -eoux pipefail
 
           WORKDIR="$(mktemp -d ./${IMAGE}_chunkah_XXXXXX)"
           WORKDIR="$(realpath "$WORKDIR")"
@@ -230,15 +221,6 @@ jobs:
             "$IMAGE:latest" \
             "$IMAGE:$DATE"
 
-
-      - name: Push to ghcr.io
-        id: push-image
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -eoux pipefail
-
           printenv TOKEN | podman login ghcr.io \
             -u "${{ github.actor }}" --password-stdin
 
@@ -253,13 +235,6 @@ jobs:
 
           echo "HASH=$HASH" >> "$GITHUB_OUTPUT"
 
-
-      - name: Sign with `cosign`
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        env:
-          COSIGN: ${{ secrets.COSIGN }}
-          HASH: ${{ steps.push-image.outputs.HASH }}
-        run: |
           set -eoux pipefail
           
           cd "$(mktemp -d)"
