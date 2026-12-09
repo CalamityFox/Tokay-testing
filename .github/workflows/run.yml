@@ -60,19 +60,18 @@ jobs:
 
       - name: tokaymake
         run: |
-          echo "OWNER=${{ github.repository_owner }}" >> ${GITHUB_ENV}
-          echo "REPOIMAGE=${{ github.event.repository.name }}" >> ${GITHUB_ENV}
-          echo "IMAGE=${REPOIMAGE,,}" >> ${GITHUB_ENV}
-          echo "DATE=$(date +%Y%m%d)" >> ${GITHUB_ENV}
-          
           cat <<'EOF' >> tokaymake
           
           FROM quay.io/fedora/fedora-bootc:latest
           COPY root /
           
           RUN <<-'EOT' sh
-
           set -eoux pipefail
+          
+          OWNER=${{ github.repository_owner }}
+          REPOIMAGE=${{ github.event.repository.name }}
+          IMAGE=${REPOIMAGE,,}
+          DATE=$(date +%Y%m%d)
           
           DIRECTORIES=(
             /usr/share/tokay
